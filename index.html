@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<!--
+  EmojiVault · Secure Messenger
+  Three-page layout: Login, Encrypt, Decrypt.
+  Each page is a full-screen container toggled via the .active class.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EmojiVault · Secure Messenger</title>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     PAGE 1 — LOGIN SCREEN
+============================================================ -->
+<div id="pageLogin" class="page active">
+  <div class="app">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <b>EmojiVault</b>
+        <span>SECURE MESSENGER</span>
+      </div>
+      <i class="fa-solid fa-circle-check" style="color:#10B981; font-size:16px;"></i>
+    </div>
+
+    <!-- Login Card -->
+    <div class="card login-card">
+      <!-- Animated gradient branding -->
+      <div class="brand-watermark">
+        <div class="wm-text">SOIM_AS</div>
+        <div class="wm-sub">SECURE VAULT</div>
+      </div>
+
+      <!-- Secret key input -->
+      <div style="margin-top:0;">
+        <label>Secret Key</label>
+        <div class="key-input-wrapper">
+          <!-- type="search" + readonly prevents password manager autofill -->
+          <input id="keyInput" type="search" placeholder="Enter a secret key..."
+                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                 data-lpignore="true" data-form-type="other" name="vault-key"
+                 onfocus="this.removeAttribute('readonly');" readonly>
+          <button class="key-toggle-btn" onclick="toggleKeyVisibility()" type="button">
+            <i class="fa-solid fa-eye" id="keyEyeIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <div style="height:14px"></div>
+
+      <button class="btn btn-primary" onclick="doLogin()">
+        <i class="fa-solid fa-unlock"></i> Unlock Vault
+      </button>
+
+      <div id="loginError" class="login-error"></div>
+
+      <div class="secure-badge" style="margin-top:14px;">
+        <i class="fa-solid fa-shield-halved"></i> Your secrets are encrypted locally and never leave your device.
+      </div>
+    </div>
+
+    <div class="footer">
+      &copy; All rights reserved — soim_as
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE 2 — ENCRYPT SCREEN
+============================================================ -->
+<div id="pageEncrypt" class="page">
+  <div class="app">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <b>EmojiVault</b>
+        <span id="showKeyEnc">KEY: ---</span>
+      </div>
+      <div class="key-pill">
+        <i class="fa-solid fa-circle"></i> ACTIVE
+        <button onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" onclick="navigateTo('pageEncrypt')">
+        <i class="fa-solid fa-lock"></i> Encrypt
+      </div>
+      <div class="tab" onclick="navigateTo('pageDecrypt')">
+        <i class="fa-solid fa-lock-open"></i> Decrypt
+      </div>
+    </div>
+
+    <!-- Encrypt Card -->
+    <div class="card">
+      <label>Your Message</label>
+      <textarea id="plainText" placeholder="Type your message…"
+                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div style="height:10px"></div>
+      <button class="btn btn-primary" onclick="encryptMsg()">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Encrypt to Emojis
+      </button>
+      <div style="height:12px"></div>
+      <label>Emoji Output</label>
+      <div class="output" id="emojiOut">Your emojis will appear here…</div>
+      <div style="height:12px"></div>
+      <div class="row">
+        <button class="btn btn-ghost" onclick="copyText('emojiOut')">
+          <i class="fa-solid fa-copy"></i> Copy
+        </button>
+        <button class="btn btn-ghost" onclick="shareWhatsApp()">
+          <i class="fa-brands fa-whatsapp"></i> WhatsApp
+        </button>
+      </div>
+    </div>
+
+    <div class="secure-badge" style="margin-top:10px; flex-shrink:0;">
+      <i class="fa-solid fa-shield-halved"></i> Your secrets are encrypted locally and never leave your device.
+    </div>
+    <div class="footer">
+      &copy; All rights reserved — soim_as
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE 3 — DECRYPT SCREEN
+============================================================ -->
+<div id="pageDecrypt" class="page">
+  <div class="app">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <b>EmojiVault</b>
+        <span id="showKeyDec">KEY: ---</span>
+      </div>
+      <div class="key-pill">
+        <i class="fa-solid fa-circle"></i> ACTIVE
+        <button onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab" onclick="navigateTo('pageEncrypt')">
+        <i class="fa-solid fa-lock"></i> Encrypt
+      </div>
+      <div class="tab active" onclick="navigateTo('pageDecrypt')">
+        <i class="fa-solid fa-lock-open"></i> Decrypt
+      </div>
+    </div>
+
+    <!-- Decrypt Card -->
+    <div class="card">
+      <label>Paste Emojis</label>
+      <textarea id="emojiIn" placeholder="Paste emojis here…"
+                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div style="height:10px"></div>
+      <button class="btn btn-primary" onclick="decryptMsg()">
+        <i class="fa-solid fa-eye"></i> Decrypt Message
+      </button>
+      <div style="height:12px"></div>
+      <label>Decrypted Message</label>
+      <div class="output" id="plainOut">Your message will appear here…</div>
+      <div style="height:12px"></div>
+      <div class="row">
+        <button class="btn btn-ghost" onclick="copyText('plainOut')">
+          <i class="fa-solid fa-copy"></i> Copy
+        </button>
+        <button class="btn btn-ghost" onclick="clearAll()">
+          <i class="fa-solid fa-trash"></i> Clear
+        </button>
+      </div>
+    </div>
+
+    <div class="secure-badge" style="margin-top:10px; flex-shrink:0;">
+      <i class="fa-solid fa-shield-halved"></i> Your secrets are encrypted locally and never leave your device.
+    </div>
+    <div class="footer">
+      &copy; All rights reserved — soim_as
+    </div>
+  </div>
+</div>
+
+<!-- Main JavaScript -->
+<script src="function.js"></script>
+</body>
+</html>
